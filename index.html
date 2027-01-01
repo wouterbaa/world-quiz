@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>World countries quiz</title>
+<meta name="claude:search" content="A geography quiz that shows one country highlighted on a globe map and asks you to type its name and its capital. It covers 197 countries, checks the typed answers, then shows the correct country and capital. You can filter by continent, hide neighbouring land for a harder round, and practise the ones you missed. Also known as a map quiz or country and capital trainer.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Countries">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EEF2F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C171B" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+@font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-ext-800-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* Plan: a chart-room desk. The globe map is the one loud thing; the target country is marigold, everything else stays quiet ink on pale sea-paper. Map left, answer slip right, stacked on a phone. */
+:root{--bg:#EEF2F0;--panel:#FBFCFA;--sea:#D5E4E7;--land:#F4F0E4;--coast:#8CA0A5;--ink:#13242B;--muted:#55686F;--line:#C6D1D2;--target:#F2A413;--good:#14774E;--bad:#B5362A;
+--display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0C171B;--panel:#122227;--sea:#142A32;--land:#2B3D43;--coast:#56707A;--ink:#E9EFEC;--muted:#94A8AD;--line:#274048;--target:#FFB52E;--good:#58CC94;--bad:#FF8273}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0C171B;--panel:#122227;--sea:#142A32;--land:#2B3D43;--coast:#56707A;--ink:#E9EFEC;--muted:#94A8AD;--line:#274048;--target:#FFB52E;--good:#58CC94;--bad:#FF8273}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--target);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,5vw,44px);line-height:.95;letter-spacing:.01em;text-transform:uppercase;margin:0;text-wrap:balance}
+.tally{display:flex;gap:18px;font-variant-numeric:tabular-nums}
+.tally div{display:flex;flex-direction:column;align-items:flex-end}
+.tally b{font-family:var(--display);font-weight:800;font-size:26px;line-height:1}
+.tally span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.track{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
+</style>
+<header class="top">
+  <h1>World countries quiz</h1>
+  <div class="tally" aria-live="off">
+    <div><b id="tQ">1 / 197</b><span>Country</span></div>
+    <div><b id="tN">0</b><span>Names right</span></div>
+    <div><b id="tC">0</b><span>Capitals right</span></div>
+  </div>
+</header>
+<div class="track" aria-hidden="true"><i id="bar"></i></div>
+
+<style>
+.setup{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:14px}
+.chip small{color:var(--muted);font-variant-numeric:tabular-nums;margin-left:4px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed="true"] small{color:inherit;opacity:.7}
+.opts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted)}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.opts input{accent-color:var(--ink);width:16px;height:16px}
+.confirm{display:none;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;border:1px solid var(--ink);border-radius:8px;background:var(--panel);font-size:15px}
+.confirm.on{display:flex}
+</style>
+<div class="setup">
+  <div class="chips" id="chips" role="group" aria-label="Part of the world">
+    <button class="chip" type="button" data-r="All" aria-pressed="true">All <small>197</small></button>
+    <button class="chip" type="button" data-r="Africa" aria-pressed="false">Africa <small>54</small></button>
+    <button class="chip" type="button" data-r="Americas" aria-pressed="false">Americas <small>35</small></button>
+    <button class="chip" type="button" data-r="Asia" aria-pressed="false">Asia <small>48</small></button>
+    <button class="chip" type="button" data-r="Europe" aria-pressed="false">Europe <small>46</small></button>
+    <button class="chip" type="button" data-r="Oceania" aria-pressed="false">Oceania <small>14</small></button>
+  </div>
+  <div class="opts">
+    <label><input type="checkbox" id="optCtx" checked> Show neighbouring land</label>
+    <label><input type="checkbox" id="optLoc" checked> Show globe locator</label>
+  </div>
+</div>
+<div class="confirm" id="confirm" role="alertdialog" aria-labelledby="confirmText">
+  <span id="confirmText">Start a new round?</span>
+  <button class="btn" type="button" id="confirmYes">Start new round</button>
+  <button class="btn ghost" type="button" id="confirmNo">Keep going</button>
+</div>
+
+<style>
+.desk{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:16px;align-items:stretch}
+@media (max-width:820px){.desk{grid-template-columns:minmax(0,1fr)}}
+.map{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--sea);aspect-ratio:4/3;min-height:280px}
+@media (min-width:821px){.map{aspect-ratio:auto;min-height:520px}}
+.map canvas{display:block;width:100%;height:100%}
+#main{position:absolute;inset:0}
+#loc{position:absolute;right:12px;bottom:12px;width:116px;height:116px;border-radius:50%;box-shadow:0 0 0 1px var(--coast),0 4px 14px rgba(0,0,0,.18)}
+.map .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:16px;text-align:center}
+.map .qno{position:absolute;left:14px;top:10px;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.04em;color:var(--ink);opacity:.75}
+</style>
+<main class="desk">
+  <div class="map" id="mapBox">
+    <canvas id="main" role="img" aria-label="Map with one country highlighted"></canvas>
+    <canvas id="loc" aria-hidden="true"></canvas>
+    <div class="qno" id="qno"></div>
+    <div class="msg" id="mapMsg">Loading the map…</div>
+  </div>
+
+  <style>
+  .slip{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:16px}
+  .slip h2{font-family:var(--display);font-weight:800;font-size:28px;line-height:1;text-transform:uppercase;letter-spacing:.02em;margin:0}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .field input{width:100%;padding:11px 12px;border:1.5px solid var(--coast);border-radius:6px;background:var(--bg);font-size:18px}
+  .field input[readonly]{border-style:dashed}
+  .field.ok input{border-color:var(--good)}
+  .field.no input{border-color:var(--bad)}
+  .verdict{display:none;flex-direction:column;gap:2px}
+  .shown .verdict{display:flex}
+  .verdict .tag{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .ok .tag{color:var(--good)} .no .tag{color:var(--bad)}
+  .verdict .ans{font-family:var(--display);font-weight:800;font-size:clamp(26px,3.4vw,34px);line-height:1.05;letter-spacing:.01em;overflow-wrap:anywhere}
+  .note{display:none;font-size:14px;color:var(--muted);border-left:3px solid var(--target);padding-left:10px;margin:0}
+  .note.on{display:block}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .btn{border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:6px;padding:10px 18px;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn:hover{filter:brightness(1.12)}
+  .hint{font-size:13px;color:var(--muted);margin:0}
+  .coord{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;font-family:ui-monospace,Menlo,Consolas,monospace}
+  #end{display:none}
+  .done #quiz{display:none} .done #end{display:flex}
+  .score{font-family:var(--display);font-weight:800;font-size:56px;line-height:.9;font-variant-numeric:tabular-nums}
+  .missed{overflow-x:auto;max-height:340px;overflow-y:auto;border-top:1px solid var(--line)}
+  .missed table{border-collapse:collapse;width:100%;font-size:14px}
+  .missed th{text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:400;position:sticky;top:0;background:var(--panel)}
+  .missed th,.missed td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .missed td.x{color:var(--bad);font-weight:700}
+  </style>
+  <section class="slip" id="slip">
+    <form id="quiz" class="slip" style="border:0;padding:0;background:none" autocomplete="off" novalidate>
+      <h2 id="ask">Which country is this?</h2>
+      <div class="field" id="fN">
+        <label for="inN">Country</label>
+        <input id="inN" type="text" inputmode="text" autocapitalize="words" spellcheck="false" autocomplete="off" placeholder="Type the country name">
+        <div class="verdict"><span class="tag" id="tagN"></span><span class="ans" id="ansN"></span></div>
+      </div>
+      <div class="field" id="fC">
+        <label for="inC">Capital</label>
+        <input id="inC" type="text" inputmode="text" autocapitalize="words" spellcheck="false" autocomplete="off" placeholder="Type the capital">
+        <div class="verdict"><span class="tag" id="tagC"></span><span class="ans" id="ansC"></span></div>
+      </div>
+      <p class="note" id="note"></p>
+      <div class="row">
+        <button class="btn" type="submit" id="go">Check answer</button>
+        <span class="coord" id="coord"></span>
+      </div>
+      <p class="hint" id="hint">Press Enter to check. Leave a field empty when you do not know it. Small typos count as correct, and English or Dutch country names both work.</p>
+    </form>
+    <div id="end" class="slip" style="border:0;padding:0;background:none" aria-live="polite">
+      <h2>Round finished</h2>
+      <div class="score" id="endScore"></div>
+      <p class="hint" id="endLine"></p>
+      <div class="row">
+        <button class="btn" type="button" id="again">Start again</button>
+        <button class="btn ghost" type="button" id="retry">Practise the ones I missed</button>
+      </div>
+      <div class="missed" id="missed"></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<script src="lib/d3.min.js"></script>
+<script src="lib/topojson-client.min.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const KEY='wcq.v1';
+const RAD=Math.PI/180;
+
+/* ---------- answer checking ---------- */
+const MAP={'ø':'o','ł':'l','đ':'d','ı':'i','æ':'ae','ß':'ss','œ':'oe','ð':'d','þ':'th'};
+function norm(s){
+  return String(s).toLowerCase().replace(/[øłđıæßœðþ]/g,m=>MAP[m]).normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/&/g,' and ').replace(/['’`ʻ.]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\bsaint\b/g,'st').trim().replace(/^the /,'');
+}
+function lev(a,b){
+  if(a===b)return 0;
+  let prev=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){
+    const cur=[i];
+    for(let j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    prev=cur;
+  }
+  return prev[b.length];
+}
+const slack=n=>n<=4?0:n<=8?1:2;
+/* returns 'exact' | 'close' | 'wrong' | 'empty' */
+function judge(typed,accepted,others){
+  const t=norm(typed);
+  if(!t)return 'empty';
+  if(accepted.includes(t))return 'exact';
+  if(others.has(t))return 'wrong';
+  for(const a of accepted)if(Math.abs(a.length-t.length)<=2&&lev(t,a)<=slack(a.length))return 'close';
+  return 'wrong';
+}
+
+/* ---------- data ---------- */
+let world,feats,land,landLo,borders,list=[],byId={},allNames=new Map(),allCaps=new Map();
+const fitCache=new Map();
+
+/* the part of a country the view is fitted to: the main landmass plus nearby or sizeable pieces */
+function fitShape(geom){
+  if(geom.type!=='MultiPolygon')return geom;
+  const parts=geom.coordinates.map(p=>{const g={type:'Polygon',coordinates:p};return {p,a:d3.geoArea(g),c:d3.geoCentroid(g)};});
+  parts.sort((x,y)=>y.a-x.a);
+  const m=parts[0];
+  const keep=parts.filter(q=>{const d=d3.geoDistance(m.c,q.c)/RAD;return d<=35||(q.a>=m.a*0.05&&d<=60);});
+  return {type:'MultiPolygon',coordinates:keep.map(q=>q.p)};
+}
+function prep(countries,topo,lo){
+  world=topo;
+  landLo=topojson.feature(lo,lo.objects.land);
+  feats=topojson.feature(topo,topo.objects.countries).features;
+  land=topojson.merge(topo,topo.objects.countries.geometries);
+  borders=topojson.mesh(topo,topo.objects.countries,(a,b)=>a!==b);
+  const find=k=>feats.find(f=>f.id===k||(!f.id&&f.properties.name===k));
+  for(const c of countries){
+    const parts=[];
+    if(c.shape)parts.push(c.shape);
+    const f=find(c.geo); if(f)parts.push(f.geometry);
+    (c.extra||[]).forEach(n=>{const e=find(n);if(e)parts.push(e.geometry);});
+    if(!parts.length)continue;
+    const polys=[];
+    parts.forEach(g=>{if(g.type==='Polygon')polys.push(g.coordinates);else g.coordinates.forEach(p=>polys.push(p));});
+    c.geom={type:'MultiPolygon',coordinates:polys};
+    c.fit=fitShape(c.geom);
+    c.center=d3.geoCentroid(c.fit);
+    c.mapped=!!f;
+    list.push(c); byId[c.id]=c;
+    c.alt.forEach(a=>allNames.set(a,c.id));
+    c.capAlt.forEach(a=>{if(!allCaps.has(a))allCaps.set(a,new Set());allCaps.get(a).add(c.id);});
+  }
+}
+function othersFor(c,kind){
+  const s=new Set();
+  if(kind==='n'){allNames.forEach((id,a)=>{if(id!==c.id)s.add(a);});}
+  else{allCaps.forEach((ids,a)=>{if(!ids.has(c.id))s.add(a);});}
+  return s;
+}
+
+/* ---------- state ---------- */
+let S={region:'All',order:[],i:0,res:{},shown:false,practice:false,ctx:true,loc:true};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function newRound(region,ids){
+  S.region=region; S.practice=!!ids;
+  S.order=shuffle((ids||list.filter(c=>region==='All'||c.region===region).map(c=>c.id)).slice());
+  S.i=0; S.res={}; S.shown=false;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function restore(d){
+  if(!d||!Array.isArray(d.order)||!d.order.length||!d.order.every(id=>byId[id]))return false;
+  S=Object.assign(S,d); S.i=Math.min(Math.max(0,S.i|0),S.order.length); S.res=S.res||{};
+  return true;
+}
+const cur=()=>byId[S.order[S.i]];
+
+/* ---------- map ---------- */
+const box=$('mapBox'),cv=$('main'),ctx=cv.getContext('2d'),lc=$('loc'),lctx=lc.getContext('2d');
+const proj=d3.geoOrthographic().clipAngle(90).precision(0.4);
+const path=d3.geoPath(proj,ctx);
+const grat=d3.geoGraticule10();
+let W=0,H=0,view=null,anim=0,col={};
+function tokens(){
+  const cs=getComputedStyle(document.documentElement);
+  ['bg','sea','land','coast','ink','line','target','muted'].forEach(k=>col[k]=cs.getPropertyValue('--'+k).trim());
+}
+function size(){
+  const r=box.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  W=Math.max(200,Math.round(r.width)); H=Math.max(200,Math.round(r.height));
+  cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  lc.width=116*dpr; lc.height=116*dpr; lctx.setTransform(dpr,0,0,dpr,0,0);
+  fitCache.clear();
+}
+function viewFor(c){
+  const k=c.id; if(fitCache.has(k))return fitCache.get(k);
+  const rot=[-c.center[0],-c.center[1]];
+  proj.rotate(rot).translate([W/2,H/2]).scale(1);
+  const px=W*0.2,py=H*0.2;
+  proj.fitExtent([[px,py],[W-px,H-py]],c.fit);
+  let s=proj.scale(),tr=proj.translate();
+  const lo=Math.min(W,H)*0.47,hi=Math.max(W,H)/0.13;
+  if(s<lo){s=lo;tr=[W/2,H/2];}
+  if(s>hi){s=hi;tr=[W/2,H/2];}
+  const v={rot,s,tr,center:c.center};
+  fitCache.set(k,v); return v;
+}
+function draw(v,c,fast){
+  proj.rotate(v.rot).scale(v.s).translate(v.tr);
+  ctx.clearRect(0,0,W,H);
+  if(S.ctx){
+    ctx.fillStyle=col.bg; ctx.fillRect(0,0,W,H);
+    ctx.beginPath(); path({type:'Sphere'}); ctx.fillStyle=col.sea; ctx.fill();
+    ctx.beginPath(); path(grat); ctx.strokeStyle=col.line; ctx.lineWidth=.6; ctx.stroke();
+    ctx.beginPath(); path(fast?landLo:land); ctx.fillStyle=col.land; ctx.fill(); ctx.strokeStyle=col.coast; ctx.lineWidth=.8; ctx.stroke();
+    if(!fast){ctx.beginPath(); path(borders); ctx.strokeStyle=col.coast; ctx.lineWidth=.5; ctx.stroke();}
+    ctx.beginPath(); path({type:'Sphere'}); ctx.strokeStyle=col.coast; ctx.lineWidth=1; ctx.stroke();
+  }else{
+    ctx.fillStyle=col.sea; ctx.fillRect(0,0,W,H);
+  }
+  if(!c)return;
+  const small=path.area(c.fit)<260;
+  ctx.beginPath(); path(c.geom); ctx.fillStyle=col.target; ctx.fill(); ctx.strokeStyle=col.ink; ctx.lineWidth=small?.5:1.2; ctx.lineJoin='round'; ctx.stroke();
+  if(small){
+    const b=path.bounds(c.fit),bw=b[1][0]-b[0][0],bh=b[1][1]-b[0][1];
+    if(isFinite(bw)&&isFinite(bh)){
+      const rad=Math.max(20,Math.hypot(bw,bh)/2+10);
+      ctx.beginPath();ctx.arc((b[0][0]+b[1][0])/2,(b[0][1]+b[1][1])/2,rad,0,Math.PI*2);ctx.setLineDash([5,4]);ctx.strokeStyle=col.ink;ctx.lineWidth=1.6;ctx.stroke();ctx.setLineDash([]);
+    }
+  }
+}
+const lproj=d3.geoOrthographic().clipAngle(90).precision(1).translate([58,58]).scale(57);
+const lpath=d3.geoPath(lproj,lctx);
+function drawLoc(c){
+  const on=S.loc&&S.ctx; lc.style.display=on?'block':'none'; if(!on||!c)return;
+  lproj.rotate([-c.center[0],-c.center[1]*0.55]);
+  lctx.clearRect(0,0,116,116);
+  lctx.beginPath(); lpath({type:'Sphere'}); lctx.fillStyle=col.sea; lctx.fill();
+  lctx.beginPath(); lpath(land); lctx.fillStyle=col.land; lctx.fill(); lctx.strokeStyle=col.coast; lctx.lineWidth=.5; lctx.stroke();
+  lctx.beginPath(); lpath(c.geom); lctx.fillStyle=col.target; lctx.fill();
+  const p=lproj(c.center);
+  if(p){lctx.beginPath();lctx.arc(p[0],p[1],7,0,Math.PI*2);lctx.strokeStyle=col.ink;lctx.lineWidth=1.5;lctx.stroke();}
+}
+function show(c,fly){
+  cancelAnimationFrame(anim);
+  const to=viewFor(c);
+  drawLoc(c);
+  const still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!fly||!view||still||!S.ctx){view=to;draw(view,c);return;}
+  const from=view,gi=d3.geoInterpolate(from.center,to.center),dist=d3.geoDistance(from.center,to.center);
+  const dip=0.65*Math.min(1,dist/0.5),T=Math.min(1100,520+dist*380),t0=performance.now();
+  const step=now=>{
+    let t=Math.min(1,(now-t0)/T); const e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    const ctr=gi(e);
+    const floorS=Math.min(W,H)*0.47;
+    let s=Math.exp(Math.log(from.s)+(Math.log(to.s)-Math.log(from.s))*e)*(1-dip*Math.sin(Math.PI*e));
+    s=Math.max(s,Math.min(floorS,from.s,to.s));
+    const v={rot:[-ctr[0],-ctr[1]],s,tr:[from.tr[0]+(to.tr[0]-from.tr[0])*e,from.tr[1]+(to.tr[1]-from.tr[1])*e],center:ctr};
+    draw(v,c,true);
+    if(t<1)anim=requestAnimationFrame(step); else{view=to;draw(view,c);}
+  };
+  anim=requestAnimationFrame(step);
+}
+
+/* ---------- quiz screen ---------- */
+const fN=$('fN'),fC=$('fC'),inN=$('inN'),inC=$('inC'),form=$('quiz'),slip=$('slip');
+function tally(){
+  let n=0,k=0,done=0;
+  for(const id of S.order){const r=S.res[id]; if(r){done++; if(r[0])n++; if(r[1])k++;}}
+  const total=S.order.length,at=Math.min(S.i+1,total);
+  $('tQ').textContent=at+' / '+total; $('tN').textContent=n; $('tC').textContent=k;
+  $('bar').style.width=(total?done/total*100:0)+'%';
+  return {n,k,done,total};
+}
+function coordText(c){
+  const la=c.center[1],lo=c.center[0];
+  return Math.abs(la).toFixed(0)+'°'+(la>=0?'N':'S')+'  '+Math.abs(lo).toFixed(0)+'°'+(lo>=0?'E':'W')+'  ·  '+c.region;
+}
+function setVerdict(f,tag,ans,kind,c,good){
+  f.classList.remove('ok','no'); f.classList.add(good?'ok':'no');
+  tag.textContent=kind==='exact'?'Correct':kind==='close'?'Correct, check the spelling':kind==='empty'?'Not answered':'Not correct';
+  ans.textContent=c;
+}
+function paint(fly){
+  const t=tally();
+  document.querySelectorAll('#chips .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===S.region&&!S.practice)));
+  $('optCtx').checked=S.ctx; $('optLoc').checked=S.loc; $('optLoc').disabled=!S.ctx;
+  if(S.i>=S.order.length){endScreen(t);return;}
+  slip.classList.remove('done');
+  const c=cur();
+  $('qno').textContent='No. '+(S.i+1);
+  $('mapMsg').style.display='none';
+  show(c,fly);
+  form.classList.toggle('shown',S.shown);
+  if(S.shown){
+    const r=S.res[c.id]||[false,false,'','','empty','empty'];
+    inN.value=r[2]||''; inC.value=r[3]||''; inN.readOnly=inC.readOnly=true;
+    setVerdict(fN,$('tagN'),$('ansN'),r[4],c.n,r[0]);
+    setVerdict(fC,$('tagC'),$('ansC'),r[5],c.cap,r[1]);
+    $('note').textContent=c.note||''; $('note').classList.toggle('on',!!c.note);
+    $('coord').textContent=coordText(c);
+    $('go').textContent=S.i+1>=S.order.length?'See the result':'Next country';
+    $('hint').textContent='Press Enter for the next one.';
+  }else{
+    inN.value=''; inC.value=''; inN.readOnly=inC.readOnly=false;
+    fN.classList.remove('ok','no'); fC.classList.remove('ok','no');
+    $('note').classList.remove('on'); $('coord').textContent='';
+    $('ask').textContent='Which country is this?';
+    $('go').textContent='Check answer';
+    $('hint').textContent='Press Enter to check. Leave a field empty when you do not know it. Small typos count as correct, and English or Dutch country names both work.';
+  }
+}
+function endScreen(t){
+  slip.classList.add('done');
+  cancelAnimationFrame(anim);
+  $('qno').textContent='';
+  const max=t.total*2,got=t.n+t.k;
+  $('endScore').textContent=got+' / '+max;
+  $('endLine').textContent=t.n+' of '+t.total+' country names and '+t.k+' of '+t.total+' capitals correct'+(S.practice?' in this practice round.':'.');
+  const miss=S.order.filter(id=>{const r=S.res[id];return !r||!r[0]||!r[1];});
+  $('retry').style.display=miss.length?'':'none';
+  const el=$('missed'); el.textContent='';
+  if(miss.length){
+    const tb=document.createElement('table');
+    tb.innerHTML='<thead><tr><th>Country</th><th>Capital</th><th>Missed</th></tr></thead>';
+    const body=document.createElement('tbody');
+    miss.map(id=>byId[id]).sort((a,b)=>a.n.localeCompare(b.n)).forEach(c=>{
+      const r=S.res[c.id]||[false,false],tr=document.createElement('tr');
+      [c.n,c.cap,(!r[0]&&!r[1])?'Both':!r[0]?'Name':'Capital'].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===2)td.className='x';tr.appendChild(td);});
+      body.appendChild(tr);
+    });
+    tb.appendChild(body); el.appendChild(tb);
+  }
+  if(view)draw(view,null); lc.style.display='none';
+}
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!list.length||S.i>=S.order.length)return;
+  const c=cur();
+  if(!S.shown){
+    const kn=judge(inN.value,c.alt,othersFor(c,'n')),kc=judge(inC.value,c.capAlt,othersFor(c,'c'));
+    S.res[c.id]=[kn==='exact'||kn==='close',kc==='exact'||kc==='close',inN.value.trim(),inC.value.trim(),kn,kc];
+    S.shown=true; save(); paint(false); $('go').focus();
+  }else{
+    S.i++; S.shown=false; save(); paint(true);
+    if(S.i<S.order.length)inN.focus(); else $('again').focus();
+  }
+});
+inN.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!S.shown&&!inC.value.trim()&&inN.value.trim()){e.preventDefault();inC.focus();}
+});
+
+/* ---------- controls ---------- */
+let pending=null;
+function ask(text,fn){pending=fn;$('confirmText').textContent=text;$('confirm').classList.add('on');$('confirmYes').focus();}
+function closeAsk(){pending=null;$('confirm').classList.remove('on');}
+$('confirmYes').addEventListener('click',()=>{const f=pending;closeAsk();if(f)f();});
+$('confirmNo').addEventListener('click',closeAsk);
+function start(region,ids){newRound(region,ids);save();paint(true);inN.focus({preventScroll:true});}
+$('chips').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b||!list.length)return;
+  const r=b.dataset.r,answered=Object.keys(S.res).length,mid=answered>0&&S.i<S.order.length;
+  if(r===S.region&&!S.practice&&!mid&&S.i<S.order.length)return;
+  const label=r==='All'?'all 197 countries':r;
+  if(mid)ask('Start a new round with '+label+'? Your current round ends.',()=>start(r)); else start(r);
+});
+$('again').addEventListener('click',()=>start(S.region));
+$('retry').addEventListener('click',()=>{
+  const miss=S.order.filter(id=>{const r=S.res[id];return !r||!r[0]||!r[1];});
+  if(miss.length)start(S.region,miss);
+});
+$('optCtx').addEventListener('change',e=>{S.ctx=e.target.checked;save();paint(false);});
+$('optLoc').addEventListener('change',e=>{S.loc=e.target.checked;save();paint(false);});
+
+/* ---------- boot ---------- */
+function redraw(){tokens();size();view=null;if(list.length)paint(false);}
+let rz=0;
+new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(redraw,80);}).observe(box);
+new MutationObserver(()=>{tokens();if(list.length)paint(false);}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{tokens();if(list.length)paint(false);});
+window.claude?.hot?.snapshot?.(()=>S);
+
+function boot(hot){
+  tokens(); size();
+  Promise.all([fetch('countries.json').then(r=>r.json()),fetch('world.json').then(r=>r.json()),fetch('land.json').then(r=>r.json())]).then(([countries,topo,lo])=>{
+    prep(countries,topo,lo);
+    let saved=null; try{saved=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+    if(!restore(hot&&hot.order?hot:saved)){newRound('All');save();}
+    paint(false);
+  }).catch(()=>{$('mapMsg').textContent='The map data did not load. Reload the page to try again.';});
+}
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot); else boot(window.claude?.hot?.data??{});
+})();
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+</script>
+</body>
+</html>
